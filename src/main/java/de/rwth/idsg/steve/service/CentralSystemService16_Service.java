@@ -99,6 +99,7 @@ public class CentralSystemService16_Service {
     private final TaskScheduler taskScheduler;
     private final CentralSystemService16_ServiceValidator serviceValidator;
     private final ReservationRepository reservationRepository;
+    private final MeterValueHook meterValueHook;
 
     public BootNotificationResponse bootNotification(BootNotificationRequest parameters, String chargeBoxIdentity,
                                                      OcppProtocol ocppProtocol) {
@@ -204,6 +205,23 @@ public class CentralSystemService16_Service {
                 parameters.getConnectorId(),
                 transactionId
         );
+
+        // ExpresSync fork: dispatch a fan-out webhook so the customer
+        // browser sees live kWh/kW updates without polling. Fire-and-forget
+        // — the implementation must never block the OCPP response. When the
+        // feature is disabled, this is a NoopMeterValueHook (zero cost).
+        try {
+            meterValueHook.notify(
+                    chargeBoxIdentity,
+                    transactionId,
+                    parameters.getConnectorId(),
+                    parameters.getMeterValue()
+            );
+        } catch (Exception e) {
+            // Defense in depth: even though notify() is fire-and-forget, we
+            // still wrap so an unexpected throw can't break the response.
+            log.warn("MeterValue hook threw synchronously", e);
+        }
 
         return new MeterValuesResponse();
     }

@@ -48,6 +48,7 @@ public class SteveProperties {
     Jooq jooq = new Jooq();
     Ocpp ocpp = new Ocpp();
     Preauth preauth = new Preauth();
+    Metervalue metervalue = new Metervalue();
 
     /**
      * ExpresSync fork — external pre-Authorize hook.
@@ -73,6 +74,30 @@ public class SteveProperties {
         String url;
         String hmacKey;
         int timeoutMs = 200;
+    }
+
+    /**
+     * ExpresSync fork — outbound MeterValues webhook.
+     *
+     * When enabled, every {@code MeterValuesRequest} received over OCPP is
+     * dispatched as a JSON POST to {@link #url} with an HMAC-SHA256
+     * signature. ExpresSync uses this to fan out live kWh + kW updates to
+     * customer browsers via SSE.
+     *
+     * Fire-and-forget: the dispatch is async and never blocks the OCPP
+     * response. Failures are logged at DEBUG only — chargers MUST NOT see
+     * a slowdown because ExpresSync is unhealthy.
+     *
+     * The {@link #hmacKey} is shared with the ExpresSync app's
+     * {@code STEVE_METERVALUE_HMAC_KEY} env var (which falls back to the
+     * pre-authorize HMAC key in dev so a single shared secret is enough).
+     */
+    @Data
+    public static class Metervalue {
+        boolean enabled;
+        String url;
+        String hmacKey;
+        int timeoutMs = 1500;
     }
 
     @Data

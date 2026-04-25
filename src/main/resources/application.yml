@@ -44,6 +44,13 @@ steve:
     url: ${preauth.url:}
     hmac-key: ${preauth.hmac.key:}
     timeout-ms: ${preauth.timeout.ms:200}
+  # ExpresSync fork — outbound MeterValues webhook. See MeterValueHookConfig.
+  # Keep disabled by default so vanilla SteVe deployments are unaffected.
+  metervalue:
+    enabled: ${metervalue.enabled:false}
+    url: ${metervalue.url:}
+    hmac-key: ${metervalue.hmac.key:}
+    timeout-ms: ${metervalue.timeout.ms:1500}
   jooq:
     executive-logging: ${db.sql.logging}
   auth:
