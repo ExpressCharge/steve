@@ -1,0 +1,32 @@
+services:
+  mariadb:
+    image: mariadb:10.4.30
+    restart: unless-stopped
+    env_file: docker-compose.mariadb.env
+    networks:
+      - ocpp
+    volumes:
+      - /data/ocpp/mariadb:/var/lib/mysql:Z
+  app:
+    restart: unless-stopped
+    build: .
+    networks:
+      - ocpp
+      - pangolin
+    volumes:
+      - .:/code
+      - ./logs:/logs
+    depends_on:
+      - mariadb
+
+networks:
+  ocpp:
+    name: ocpp
+    ipam:
+      driver: default
+      config:
+        - subnet: 172.30.185.0/24
+          gateway: 172.30.185.254
+  pangolin:
+    name: pangolin
+    external: true
