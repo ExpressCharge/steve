@@ -10,6 +10,7 @@ services:
   app:
     restart: unless-stopped
     build: .
+    env_file: docker-compose.app.env
     networks:
       - ocpp
       - pangolin

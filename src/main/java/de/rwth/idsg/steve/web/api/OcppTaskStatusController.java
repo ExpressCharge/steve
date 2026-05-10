@@ -18,6 +18,7 @@
  */
 package de.rwth.idsg.steve.web.api;
 
+import de.rwth.idsg.steve.SteveException;
 import de.rwth.idsg.steve.ocpp.CommunicationTask;
 import de.rwth.idsg.steve.ocpp.RequestResult;
 import de.rwth.idsg.steve.repository.TaskStore;
@@ -93,7 +94,15 @@ public class OcppTaskStatusController {
         @PathVariable("taskId") Integer taskId
     ) {
         @SuppressWarnings("rawtypes")
-        CommunicationTask task = taskStore.get(taskId);
+        CommunicationTask task;
+        try {
+            task = taskStore.get(taskId);
+        } catch (SteveException ex) {
+            // TaskStore throws (not returns null) when the id is unknown
+            // — typical once SteVe.s TaskStore.clearFinished() runs or
+            // when the in-memory store evicts older entries.
+            return ResponseEntity.notFound().build();
+        }
         if (task == null) {
             return ResponseEntity.notFound().build();
         }
