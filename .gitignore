@@ -2,3 +2,6 @@
 /.idea
 *.iml
 .DS_Store
+# Real env files (use the .example counterparts as templates)
+/docker-compose.app.env
+/docker-compose.mariadb.env

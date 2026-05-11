@@ -204,8 +204,12 @@ DB_HOST="${DB_HOST:-mariadb}"
 DB_PORT="${DB_PORT:-3306}"
 DB_DATABASE="${DB_DATABASE:-stevedb}"
 DB_USER="${DB_USER:-steve}"
-# DB_PASSWORD is required at runtime; no default.
+# Secrets are required at runtime; no defaults. The values committed to
+# src/main/resources/application-docker.properties are placeholders that
+# get overridden by the -D system properties below.
 : "${DB_PASSWORD:?DB_PASSWORD must be set}"
+: "${AUTH_PASSWORD:?AUTH_PASSWORD must be set (admin Web UI basic auth)}"
+: "${WEBAPI_VALUE:?WEBAPI_VALUE must be set (REST API token)}"
 
 dockerize -wait "tcp://${DB_HOST}:${DB_PORT}" -timeout 120s
 
@@ -223,7 +227,12 @@ flyway \
     -initSql="SET default_storage_engine=InnoDB;" \
     migrate
 
-exec java -XX:MaxRAMPercentage=85 -jar /app/steve.war
+exec java \
+    -XX:MaxRAMPercentage=85 \
+    -Ddb.password="${DB_PASSWORD}" \
+    -Dauth.password="${AUTH_PASSWORD}" \
+    -Dwebapi.value="${WEBAPI_VALUE}" \
+    -jar /app/steve.war
 ENTRY
 RUN chmod +x /usr/local/bin/steve-entrypoint
 
