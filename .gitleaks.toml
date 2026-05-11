@@ -1,0 +1,16 @@
+# gitleaks config for the ExpressCharge steve fork.
+#
+# All hits remaining after sanitization are upstream test fixtures —
+# dummy CSR signing keys and the canonical test password
+# `0123456789abcdef0123456789abcdef` used throughout the OCPP-1.6
+# certification suite. They live in src/test/ and are not secrets.
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Upstream OCPP test fixtures"
+paths = [
+  '''src/test/resources/certificates/.*''',
+  '''src/test/java/de/rwth/idsg/steve/certification/.*''',
+]
